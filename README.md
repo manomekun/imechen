@@ -172,10 +172,10 @@ Windows の CI（`.github/workflows/package.yml`）が、Partner Center に提�
 
 ## ライセンス
 
-[BSL 1.1](LICENSE.md)（Business Source License 1.1）
+[Apache License 2.0](LICENSE)
 
-- ソースコードの閲覧: OK
-- 商用・本番利用: NG（ライセンス購入が必要）
-- 2030-03-25 以降 Apache License 2.0 に移行
+Copyright 2026 manomekun
+
+imechen は無料で配布しています。商用を含めて、どんな用途にも使えます。
 
 HEIC の読み込みに使う libheif と libde265（LGPL-3.0）を静的リンクしています。ライセンス本文と差し替え手順は [crates/imechen-gpui/licenses](crates/imechen-gpui/licenses) にあり、インストーラーにも同梱しています。Microsoft Store 版は ffmpeg（GPL-3.0）を別プログラムとして同梱し、そのライセンス文と案内（[packaging/msix/FFMPEG-NOTICE.txt](packaging/msix/FFMPEG-NOTICE.txt)）も同梱しています。
