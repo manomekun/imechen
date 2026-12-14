@@ -248,6 +248,7 @@ jobs:
         run: |
           ./scripts/smoke-msix.ps1 `
             -Msix (Get-Item msix/*.msix).FullName `
+            -Ffmpeg ffmpeg-bundle/ffmpeg.exe `
             -IdentityName $env:MSIX_IDENTITY_NAME `
             -Publisher $env:MSIX_PUBLISHER
 

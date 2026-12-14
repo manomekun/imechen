@@ -1,14 +1,30 @@
-# Installs the MSIX on a throwaway CI machine and checks that it launches and
-# that the bundled ffmpeg has the encoders imechen uses. Needs admin: the test
-# certificate goes into the machine-wide TrustedPeople store.
+# Checks that the ffmpeg about to be bundled has what imechen uses, then
+# installs the MSIX on a throwaway CI machine and checks that it launches.
+# Needs admin: the test certificate goes into the machine-wide TrustedPeople store.
 param(
     [Parameter(Mandatory)] [string] $Msix,
+    [Parameter(Mandatory)] [string] $Ffmpeg,
     [Parameter(Mandatory)] [string] $IdentityName,
     [Parameter(Mandatory)] [string] $Publisher
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+
+# Checked before packaging rather than in the install directory: files under
+# WindowsApps cannot be started from outside the package.
+$Ffmpeg = (Resolve-Path $Ffmpeg).Path
+$encoders = & $Ffmpeg -hide_banner -encoders
+foreach ($name in 'libx264', 'libvpx-vp9', 'libopus') {
+    if (-not ($encoders -match "\s$name\s")) { throw "bundled ffmpeg lacks the $name encoder" }
+}
+$decoders = & $Ffmpeg -hide_banner -decoders
+if (-not ($decoders -match '\slibdav1d\s')) { throw 'bundled ffmpeg lacks the libdav1d decoder' }
+# FFMPEG-NOTICE.txt states GPLv3; a build without --enable-version3 would be GPLv2.
+$buildconf = (& $Ffmpeg -hide_banner -buildconf) -join ' '
+foreach ($flag in '--enable-gpl', '--enable-version3') {
+    if (-not $buildconf.Contains($flag)) { throw "bundled ffmpeg was not configured with $flag" }
+}
 
 $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\signtool.exe" |
     Sort-Object { [version]$_.Directory.Parent.Name } |
@@ -38,19 +54,6 @@ Add-AppxPackage $signed
 $pkg = Get-AppxPackage -Name $IdentityName
 if (-not $pkg) { throw "$IdentityName is not installed" }
 Write-Host "installed $($pkg.PackageFullName) at $($pkg.InstallLocation)"
-
-$ffmpeg = "$($pkg.InstallLocation)\ffmpeg.exe"
-$encoders = & $ffmpeg -hide_banner -encoders
-foreach ($name in 'libx264', 'libvpx-vp9', 'libopus') {
-    if (-not ($encoders -match "\s$name\s")) { throw "bundled ffmpeg lacks the $name encoder" }
-}
-$decoders = & $ffmpeg -hide_banner -decoders
-if (-not ($decoders -match '\slibdav1d\s')) { throw 'bundled ffmpeg lacks the libdav1d decoder' }
-# FFMPEG-NOTICE.txt states GPLv3; a build without --enable-version3 would be GPLv2.
-$buildconf = (& $ffmpeg -hide_banner -buildconf) -join ' '
-foreach ($flag in '--enable-gpl', '--enable-version3') {
-    if (-not $buildconf.Contains($flag)) { throw "bundled ffmpeg was not configured with $flag" }
-}
 
 Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!imechen"
 Start-Sleep -Seconds 15
