@@ -1,5 +1,7 @@
-# Builds the unsigned MSIX for Microsoft Store submission. Partner Center
-# re-signs the package, so no certificate is involved here.
+# Builds an unsigned MSIX for Microsoft Store submission. Partner Center
+# re-signs whatever it accepts; Microsoft documents that the signature need not
+# chain to a trusted CA, not that an unsigned package is accepted. If an
+# unsigned upload is rejected, upload a copy signed the way smoke-msix.ps1 does.
 param(
     [Parameter(Mandatory)] [string] $Exe,
     [Parameter(Mandatory)] [string] $Ffmpeg,
@@ -66,7 +68,14 @@ try {
     # resources.pri maps Assets\Square44x44Logo.png etc. to the scale-/targetsize- files.
     $priconfig = Join-Path $work 'priconfig.xml'
     Invoke-Tool $makepri @('createconfig', '/cf', $priconfig, '/dq', 'ja-JP', '/pv', '10.0.0', '/o')
+    # The default config splits scale/language resources into extra PRI files
+    # meant for bundles; a single .msix needs them all in resources.pri.
+    [xml]$config = Get-Content -Raw $priconfig
+    foreach ($node in @($config.resources.SelectNodes('packaging'))) { [void]$config.resources.RemoveChild($node) }
+    $config.Save($priconfig)
     Invoke-Tool $makepri @('new', '/pr', $layout, '/cf', $priconfig, '/mn', "$layout/AppxManifest.xml", '/of', "$layout/resources.pri", '/o')
+    $pris = @(Get-ChildItem $layout -Filter '*.pri' | ForEach-Object Name)
+    if ($pris.Count -ne 1 -or $pris[0] -ne 'resources.pri') { throw "expected only resources.pri, got: $($pris -join ', ')" }
 
     New-Item -ItemType Directory -Force (Split-Path -Parent $OutFile) | Out-Null
     Invoke-Tool $makeappx @('pack', '/d', $layout, '/p', $OutFile, '/o')

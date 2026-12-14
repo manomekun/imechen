@@ -162,7 +162,7 @@ cargo packager -p imechen-gpui --release
 
 ### Microsoft Store 版（MSIX）
 
-Windows の CI（`.github/workflows/package.yml`）が、Partner Center に提出する未署名の `imechen_x.x.x_x64.msix` を作り、artifact `msix-windows-x64` に置きます。Store 版は ffmpeg を同梱し、`imechen.exe` の隣に `ffmpeg.exe` を置きます。同梱する ffmpeg は、`crates/imechen-core/src/video.rs` で固定している Windows 用アーカイブと同じものです。
+Windows の CI（`.github/workflows/package.yml`）が、Partner Center に提出する未署名の `imechen_x.x.x_x64.msix` を作り、artifact `msix-windows-x64` に置きます。Store は受け付けたパッケージを署名し直します。Store 版は ffmpeg を同梱し、`imechen.exe` の隣に `ffmpeg.exe` を置きます。同梱する ffmpeg は、`crates/imechen-core/src/video.rs` で固定している Windows 用アーカイブと同じものです。
 
 - マニフェスト: `packaging/msix/AppxManifest.xml`（`scripts/package-msix.ps1` が値を埋めます）
 - アイコン: `packaging/msix/Assets`（macOS で `scripts/msix-assets.sh` を実行して再生成します）
