@@ -7,6 +7,10 @@ on:
         description: Days to keep the packaged artifacts
         type: number
         default: 3
+      msix-retention-days:
+        description: Days to keep the MSIX for Partner Center upload
+        type: number
+        default: 3
 
 permissions:
   contents: read
@@ -163,3 +167,81 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: ${{ inputs.retention-days }}
+
+      # The Store edition bundles the same archive ensure_ffmpeg pins for Windows, so the pin in video.rs stays the one source.
+      - name: Fetch bundled ffmpeg
+        if: runner.os == 'Windows'
+        run: |
+          pin=$(awk '/target_os = "windows", target_arch = "x86_64"/ {f=1; next} f && match($0, /"[^"]+"/) { v[n++]=substr($0, RSTART+1, RLENGTH-2); if (n==2) { print v[0], v[1]; exit } }' crates/imechen-core/src/video.rs)
+          read -r url sha <<<"$pin"
+          if [[ $url != https://* || ! $sha =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::could not read the Windows ffmpeg pin from crates/imechen-core/src/video.rs"
+            exit 1
+          fi
+          mkdir -p ffmpeg-bundle
+          cd ffmpeg-bundle
+          curl -fsSL -o ffmpeg.zip "$url"
+          echo "$sha  ffmpeg.zip" | sha256sum -c -
+          unzip -q -j ffmpeg.zip '*/bin/ffmpeg.exe' '*/LICENSE'
+          ls -l
+
+      # Unset until the app name is reserved in Partner Center; the placeholders still let CI build and smoke-test the package.
+      - name: Warn about placeholder package identity
+        if: runner.os == 'Windows' && (vars.MSIX_IDENTITY_NAME == '' || vars.MSIX_PUBLISHER == '' || vars.MSIX_PUBLISHER_DISPLAY_NAME == '')
+        run: echo "::warning::MSIX_IDENTITY_NAME / MSIX_PUBLISHER / MSIX_PUBLISHER_DISPLAY_NAME are not all set; the MSIX uses placeholder identity and Partner Center will reject it"
+
+      - name: Package MSIX
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME || 'manomekun.imechen' }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || 'CN=imechen-placeholder' }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME || 'manomekun' }}
+        run: |
+          $version = ((cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages |
+            Where-Object name -eq 'imechen-gpui').version
+          ./scripts/package-msix.ps1 `
+            -Exe target/${{ matrix.target }}/release/imechen.exe `
+            -Ffmpeg ffmpeg-bundle/ffmpeg.exe `
+            -FfmpegLicense ffmpeg-bundle/LICENSE `
+            -Version $version `
+            -IdentityName $env:MSIX_IDENTITY_NAME `
+            -Publisher $env:MSIX_PUBLISHER `
+            -PublisherDisplayName $env:MSIX_PUBLISHER_DISPLAY_NAME `
+            -OutFile "msix/imechen_${version}_x64.msix"
+
+      # The LGPL-3.0 (libheif) and GPL-3.0 (ffmpeg) notices must ship with the binaries.
+      - name: Check MSIX contents
+        if: runner.os == 'Windows'
+        run: |
+          files=$(unzip -Z1 msix/*.msix)
+          echo "$files"
+          for name in AppxManifest.xml resources.pri imechen.exe ffmpeg.exe \
+            licenses/THIRD-PARTY-NOTICES.txt licenses/libheif-COPYING.txt licenses/libde265-COPYING.txt \
+            licenses/FFMPEG-NOTICE.txt licenses/ffmpeg-COPYING.txt; do
+            if ! grep -qx "$name" <<<"$files"; then
+              echo "::error::$name is missing from the MSIX"
+              exit 1
+            fi
+          done
+
+      - name: Smoke-test MSIX
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME || 'manomekun.imechen' }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER || 'CN=imechen-placeholder' }}
+        run: |
+          ./scripts/smoke-msix.ps1 `
+            -Msix (Get-Item msix/*.msix).FullName `
+            -IdentityName $env:MSIX_IDENTITY_NAME `
+            -Publisher $env:MSIX_PUBLISHER
+
+      # Not an imechen-* artifact: release.yml publishes those, and an unsigned MSIX is only for Partner Center.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'Windows'
+        with:
+          name: msix-${{ matrix.name }}
+          path: msix/*.msix
+          if-no-files-found: error
+          retention-days: ${{ inputs.msix-retention-days }}

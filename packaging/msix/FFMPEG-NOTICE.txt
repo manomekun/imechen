@@ -1,0 +1,16 @@
+FFmpeg in the Microsoft Store edition of imechen
+================================================
+
+The Windows package of imechen ships ffmpeg.exe next to imechen.exe. imechen
+runs it as a separate program to convert videos and create animations; it is
+not linked into imechen.
+
+  FFmpeg 9.0.2, 64-bit static Windows "essentials" build from
+  https://www.gyan.dev/ffmpeg/builds/
+  License: GNU General Public License, version 3 (ffmpeg-COPYING.txt)
+  Source: https://github.com/FFmpeg/FFmpeg/commit/946fcce07b
+
+This build statically links third-party libraries such as libx264, libvpx and
+libopus; the full list and their versions are in the build's README:
+
+  https://github.com/GyanD/codexffmpeg/releases/tag/9.0.2

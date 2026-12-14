@@ -34,6 +34,8 @@ jobs:
     uses: ./.github/workflows/package.yml
     with:
       retention-days: 1
+      # Long enough to download it for Partner Center after the release is published.
+      msix-retention-days: 14
 
   release:
     needs: [version, package]
