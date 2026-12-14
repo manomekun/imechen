@@ -5,12 +5,23 @@ The Windows package of imechen ships ffmpeg.exe next to imechen.exe. imechen
 runs it as a separate program to convert videos and create animations; it is
 not linked into imechen.
 
-  FFmpeg 9.0.2, 64-bit static Windows "essentials" build from
-  https://www.gyan.dev/ffmpeg/builds/
-  License: GNU General Public License, version 3 (ffmpeg-COPYING.txt)
-  Source: https://github.com/FFmpeg/FFmpeg/commit/946fcce07b
+ffmpeg.exe is FFmpeg 9.0.2 built with vcpkg, statically linked with x264,
+libvpx, Opus, dav1d and zlib. Because it is configured with --enable-gpl and
+--enable-version3, ffmpeg.exe as a whole is licensed under the GNU General
+Public License, version 3. The license of FFmpeg and of every library linked
+into it is in the ffmpeg/ folder next to this file.
 
-This build statically links third-party libraries such as libx264, libvpx and
-libopus; the full list and their versions are in the build's README:
+Source code
+-----------
 
-  https://github.com/GyanD/codexffmpeg/releases/tag/9.0.2
+The complete Corresponding Source of ffmpeg.exe (the patched source of FFmpeg
+and each library, the vcpkg recipes and the build command) is published as
+
+  imechen_<version>_ffmpeg-source.tar.gz
+
+in the GitHub release of the same imechen version:
+
+  https://github.com/manomekun/imechen/releases
+
+It stays available there for as long as that version is offered in the
+Microsoft Store.

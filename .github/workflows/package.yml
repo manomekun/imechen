@@ -135,6 +135,19 @@ jobs:
             fi
           done
 
+      # Built here rather than downloaded so the Corresponding Source the GPL asks for can be published with each release.
+      - name: Cache bundled ffmpeg
+        if: runner.os == 'Windows'
+        id: ffmpeg-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ffmpeg-bundle
+          key: ffmpeg-bundle-${{ hashFiles('scripts/build-ffmpeg-windows.sh') }}
+
+      - name: Build bundled ffmpeg
+        if: runner.os == 'Windows' && steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        run: scripts/build-ffmpeg-windows.sh ffmpeg-bundle
+
       # Release asset names are consumed by install.sh, the Homebrew cask and the README.
       - name: Collect release assets
         run: |
@@ -157,7 +170,11 @@ jobs:
               take "imechen_${version}_amd64.deb" "imechen_${version}_amd64.deb"
               take "imechen_${version}_x86_64.AppImage" "imechen_${version}_amd64.AppImage"
               ;;
-            windows-x64) take "imechen_${version}_x64-setup.exe" "imechen_${version}_x64-setup.exe" ;;
+            windows-x64)
+              take "imechen_${version}_x64-setup.exe" "imechen_${version}_x64-setup.exe"
+              # FFMPEG-NOTICE.txt in the MSIX points at this asset name.
+              cp ffmpeg-bundle/ffmpeg-source.tar.gz "dist/imechen_${version}_ffmpeg-source.tar.gz"
+              ;;
           esac
           ls -l dist
 
@@ -167,23 +184,6 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: ${{ inputs.retention-days }}
-
-      # The Store edition bundles the same archive ensure_ffmpeg pins for Windows, so the pin in video.rs stays the one source.
-      - name: Fetch bundled ffmpeg
-        if: runner.os == 'Windows'
-        run: |
-          pin=$(awk '/target_os = "windows", target_arch = "x86_64"/ {f=1; next} f && match($0, /"[^"]+"/) { v[n++]=substr($0, RSTART+1, RLENGTH-2); if (n==2) { print v[0], v[1]; exit } }' crates/imechen-core/src/video.rs)
-          read -r url sha <<<"$pin"
-          if [[ $url != https://* || ! $sha =~ ^[0-9a-f]{64}$ ]]; then
-            echo "::error::could not read the Windows ffmpeg pin from crates/imechen-core/src/video.rs"
-            exit 1
-          fi
-          mkdir -p ffmpeg-bundle
-          cd ffmpeg-bundle
-          curl -fsSL -o ffmpeg.zip "$url"
-          echo "$sha  ffmpeg.zip" | sha256sum -c -
-          unzip -q -j ffmpeg.zip '*/bin/ffmpeg.exe' '*/LICENSE'
-          ls -l
 
       # Unset until the app name is reserved in Partner Center; the placeholders still let CI build and smoke-test the package.
       - name: Warn about placeholder package identity
@@ -203,7 +203,7 @@ jobs:
           ./scripts/package-msix.ps1 `
             -Exe target/${{ matrix.target }}/release/imechen.exe `
             -Ffmpeg ffmpeg-bundle/ffmpeg.exe `
-            -FfmpegLicense ffmpeg-bundle/LICENSE `
+            -FfmpegLicenses ffmpeg-bundle/licenses `
             -Version $version `
             -IdentityName $env:MSIX_IDENTITY_NAME `
             -Publisher $env:MSIX_PUBLISHER `
@@ -218,7 +218,7 @@ jobs:
           echo "$files"
           for name in AppxManifest.xml resources.pri imechen.exe ffmpeg.exe \
             licenses/THIRD-PARTY-NOTICES.txt licenses/libheif-COPYING.txt licenses/libde265-COPYING.txt \
-            licenses/FFMPEG-NOTICE.txt licenses/ffmpeg-COPYING.txt; do
+            licenses/FFMPEG-NOTICE.txt licenses/ffmpeg/ffmpeg.txt licenses/ffmpeg/x264.txt; do
             if ! grep -qx "$name" <<<"$files"; then
               echo "::error::$name is missing from the MSIX"
               exit 1

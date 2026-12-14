@@ -66,6 +66,8 @@ jobs:
           ### Windows
           EXE インストーラーをダウンロードして実行してください。
 
+          `imechen_*_ffmpeg-source.tar.gz` は、Microsoft Store 版に同梱している ffmpeg のソースです（GPL-3.0）。
+
           ### Linux
           Debian/Ubuntu: `sudo dpkg -i imechen_*.deb`
           AppImage: `chmod +x imechen_*.AppImage && ./imechen_*.AppImage`
@@ -75,6 +77,7 @@ jobs:
             "imechen_${VERSION}_aarch64.dmg" \
             "imechen_${VERSION}_x64.dmg" \
             "imechen_${VERSION}_x64-setup.exe" \
+            "imechen_${VERSION}_ffmpeg-source.tar.gz" \
             "imechen_${VERSION}_amd64.deb" \
             "imechen_${VERSION}_amd64.AppImage"; do
             if [ ! -f "assets/$name" ]; then

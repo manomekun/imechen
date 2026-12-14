@@ -352,8 +352,6 @@ fn pinned_ffmpeg_archive() -> Option<(&'static str, &'static str)> {
             "7c6b4125b191cbf773832dc51f424cf2b6bb7da43007d1e066f95909e47cacd4",
         ))
     } else if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
-        // .github/workflows/package.yml bundles this archive into the MSIX by
-        // reading the first two string literals after the cfg! line above.
         Some((
             "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip",
             "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba",

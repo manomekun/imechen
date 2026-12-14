@@ -39,9 +39,17 @@ $pkg = Get-AppxPackage -Name $IdentityName
 if (-not $pkg) { throw "$IdentityName is not installed" }
 Write-Host "installed $($pkg.PackageFullName) at $($pkg.InstallLocation)"
 
-$encoders = & "$($pkg.InstallLocation)\ffmpeg.exe" -hide_banner -encoders
+$ffmpeg = "$($pkg.InstallLocation)\ffmpeg.exe"
+$encoders = & $ffmpeg -hide_banner -encoders
 foreach ($name in 'libx264', 'libvpx-vp9', 'libopus') {
     if (-not ($encoders -match "\s$name\s")) { throw "bundled ffmpeg lacks the $name encoder" }
+}
+$decoders = & $ffmpeg -hide_banner -decoders
+if (-not ($decoders -match '\slibdav1d\s')) { throw 'bundled ffmpeg lacks the libdav1d decoder' }
+# FFMPEG-NOTICE.txt states GPLv3; a build without --enable-version3 would be GPLv2.
+$buildconf = (& $ffmpeg -hide_banner -buildconf) -join ' '
+foreach ($flag in '--enable-gpl', '--enable-version3') {
+    if (-not $buildconf.Contains($flag)) { throw "bundled ffmpeg was not configured with $flag" }
 }
 
 Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!imechen"

@@ -162,12 +162,12 @@ cargo packager -p imechen-gpui --release
 
 ### Microsoft Store 版（MSIX）
 
-Windows の CI（`.github/workflows/package.yml`）が、Partner Center に提出する未署名の `imechen_x.x.x_x64.msix` を作り、artifact `msix-windows-x64` に置きます。Store は受け付けたパッケージを署名し直します。Store 版は ffmpeg を同梱し、`imechen.exe` の隣に `ffmpeg.exe` を置きます。同梱する ffmpeg は、`crates/imechen-core/src/video.rs` で固定している Windows 用アーカイブと同じものです。
+Windows の CI（`.github/workflows/package.yml`）が、Partner Center に提出する未署名の `imechen_x.x.x_x64.msix` を作り、artifact `msix-windows-x64` に置きます。Store は受け付けたパッケージを署名し直します。Store 版は ffmpeg を同梱し、`imechen.exe` の隣に `ffmpeg.exe` を置きます。同梱する ffmpeg は `scripts/build-ffmpeg-windows.sh` が vcpkg で必要な機能だけを入れてビルドし（GPL-3.0）、その対応ソースを `imechen_x.x.x_ffmpeg-source.tar.gz` として GitHub Release に添付します。
 
 - マニフェスト: `packaging/msix/AppxManifest.xml`（`scripts/package-msix.ps1` が値を埋めます）
 - アイコン: `packaging/msix/Assets`（macOS で `scripts/msix-assets.sh` を実行して再生成します）
 - パッケージ ID: Partner Center の「製品 ID」ページの値を、リポジトリの Actions variables の `MSIX_IDENTITY_NAME`・`MSIX_PUBLISHER`・`MSIX_PUBLISHER_DISPLAY_NAME` に設定します。未設定の間は仮の値でビルドするため、Partner Center には提出できません。
-- 動作確認: CI が自己署名証明書で署名したコピーをインストールし、起動できることと、同梱の ffmpeg が使うエンコーダーを持つことを確かめます（`scripts/smoke-msix.ps1`）。
+- 動作確認: CI が自己署名証明書で署名したコピーをインストールし、起動できることと、同梱の ffmpeg が使うエンコーダー・デコーダーを持ち GPL-3.0 で構成されていることを確かめます（`scripts/smoke-msix.ps1`）。
 
 ## ライセンス
 

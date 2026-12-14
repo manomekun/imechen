@@ -5,7 +5,7 @@
 param(
     [Parameter(Mandatory)] [string] $Exe,
     [Parameter(Mandatory)] [string] $Ffmpeg,
-    [Parameter(Mandatory)] [string] $FfmpegLicense,
+    [Parameter(Mandatory)] [string] $FfmpegLicenses,
     [Parameter(Mandatory)] [string] $Version,
     [Parameter(Mandatory)] [string] $IdentityName,
     [Parameter(Mandatory)] [string] $Publisher,
@@ -52,7 +52,7 @@ try {
     Copy-Item $Ffmpeg "$layout/ffmpeg.exe"
     Copy-Item "$root/crates/imechen-gpui/licenses/*" "$layout/licenses/"
     Copy-Item "$msix/FFMPEG-NOTICE.txt" "$layout/licenses/"
-    Copy-Item $FfmpegLicense "$layout/licenses/ffmpeg-COPYING.txt"
+    Copy-Item -Recurse $FfmpegLicenses "$layout/licenses/ffmpeg"
     Copy-Item -Recurse "$msix/Assets" "$layout/Assets"
 
     # XML-escape: Publisher is a distinguished name and may contain '&' or quotes.

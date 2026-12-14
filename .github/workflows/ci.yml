@@ -12,6 +12,7 @@ on:
       - ".github/actions/**"
       - "scripts/build-libheif.sh"
       - "scripts/package-msix.ps1"
+      - "scripts/build-ffmpeg-windows.sh"
       - "scripts/smoke-msix.ps1"
       - "packaging/**"
       # Must stay last: a later pattern overrides earlier ones, so docs inside crates/ don't trigger a build.
