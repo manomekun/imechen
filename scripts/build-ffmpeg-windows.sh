@@ -9,11 +9,12 @@
 set -euo pipefail
 
 out=$(mkdir -p "$1" && cd "$1" && pwd)
+triplets=$(cd "$(dirname "$0")/../packaging/vcpkg-triplets" && pwd)
 
 # Tag 2026.10.16, the same vcpkg as .github/actions/libheif.
 vcpkg_ref=5d4a3dc90c0b3773f3bac81bf41297b54328f471
 # Static CRT, so ffmpeg.exe runs without the VC++ runtime.
-triplet=x64-windows-static
+triplet=x64-windows-static-release
 # Only what imechen asks ffmpeg for: x264 (mp4/mov/avi/flv, animations),
 # libvpx-vp9 + libopus (webm), zlib (PNG frames), dav1d (AV1 input).
 # version3: GPLv3 section 6(d) allows the source to be offered from a different
@@ -29,7 +30,12 @@ if [ ! -x "$root/vcpkg.exe" ]; then
 fi
 
 # No --clean-after-build: the patched source trees under buildtrees/ are what goes into the source archive.
-"$root/vcpkg.exe" install "ffmpeg[$features]:$triplet"
+if ! "$root/vcpkg.exe" install --overlay-triplets="$triplets" "ffmpeg[$features]:$triplet"; then
+  # The build logs stay on the runner otherwise.
+  find "$root/buildtrees" -maxdepth 2 -name '*-out.log' -newer "$root/vcpkg.exe" -print0 |
+    xargs -0 -I{} sh -c 'echo "::group::{}"; tail -n 80 "{}"; echo "::endgroup::"'
+  exit 1
+fi
 
 cp "$root/installed/$triplet/tools/ffmpeg/ffmpeg.exe" "$out/ffmpeg.exe"
 
@@ -39,6 +45,8 @@ echo "ports linked into ffmpeg.exe: $ports"
 
 mkdir -p "$out/licenses"
 src=$(mktemp -d)
+mkdir -p "$src/vcpkg-triplets"
+cp "$triplets/$triplet.cmake" "$src/vcpkg-triplets/"
 for port in $ports; do
   cp "$root/installed/$triplet/share/$port/copyright" "$out/licenses/$port.txt"
   mkdir -p "$src/vcpkg-ports/$port" "$src/$port"
@@ -55,14 +63,14 @@ Corresponding Source for the ffmpeg.exe in the Microsoft Store edition of imeche
 
 Each top-level directory holds the source tree of one library, as extracted
 and patched by vcpkg. vcpkg-ports/ holds the vcpkg recipes (portfile.cmake and
-patches) that built them.
+patches) that built them, and vcpkg-triplets/ the build configuration.
 
 To rebuild ffmpeg.exe on Windows with Visual Studio 2022:
 
   git clone https://github.com/microsoft/vcpkg
   git -C vcpkg checkout $vcpkg_ref
   vcpkg\\bootstrap-vcpkg.bat
-  vcpkg\\vcpkg.exe install "ffmpeg[$features]:$triplet"
+  vcpkg\\vcpkg.exe install --overlay-triplets=vcpkg-triplets "ffmpeg[$features]:$triplet"
 
 The result is vcpkg\\installed\\$triplet\\tools\\ffmpeg\\ffmpeg.exe. The same
 script is scripts/build-ffmpeg-windows.sh in https://github.com/manomekun/imechen.
