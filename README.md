@@ -170,6 +170,10 @@ Windows の CI（`.github/workflows/package.yml`）が、Partner Center に提�
 - Store のライセンス条項: Partner Center の「Additional license terms」に `packaging/msix/STORE-LICENSE-TERMS.txt` の本文を貼ります。空欄だと Store 標準の条項（SALT）が適用され、同梱する GPL・LGPL の部品の権利と食い違うおそれがあります。
 - 動作確認: CI が自己署名証明書で署名したコピーをインストールし、起動できることと、同梱の ffmpeg が使うエンコーダー・デコーダーを持ち GPL-3.0 で構成されていることを確かめます（`scripts/smoke-msix.ps1`）。
 
+## プライバシー
+
+imechen は個人情報を収集しません。詳しくは [PRIVACY.md](PRIVACY.md) を見てください。
+
 ## ライセンス
 
 [Apache License 2.0](LICENSE)
