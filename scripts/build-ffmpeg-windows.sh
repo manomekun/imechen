@@ -11,8 +11,9 @@ set -euo pipefail
 out=$(mkdir -p "$1" && cd "$1" && pwd)
 triplets=$(cd "$(dirname "$0")/../packaging/vcpkg-triplets" && pwd)
 
-# Tag 2026.10.16, the same vcpkg as .github/actions/libheif.
-vcpkg_ref=5d4a3dc90c0b3773f3bac81bf41297b54328f471
+# Newer than the 2026.10.16 tag .github/actions/libheif uses: dav1d before 1.5.5
+# does not compile with the MSVC 14.52 on windows-latest (__has_include_next).
+vcpkg_ref=74f5ea45ca78988784b810ad9bbb148ea7ff76d8
 # Static CRT, so ffmpeg.exe runs without the VC++ runtime.
 triplet=x64-windows-static-release
 # Only what imechen asks ffmpeg for: x264 (mp4/mov/avi/flv, animations),
