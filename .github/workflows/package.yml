@@ -136,10 +136,10 @@ jobs:
           done
 
       # Built here rather than downloaded so the Corresponding Source the GPL asks for can be published with each release.
-      - name: Cache bundled ffmpeg
+      - name: Restore bundled ffmpeg
         if: runner.os == 'Windows'
         id: ffmpeg-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ffmpeg-bundle
           key: ffmpeg-bundle-${{ hashFiles('scripts/build-ffmpeg-windows.sh', 'packaging/vcpkg-triplets/**') }}
@@ -147,6 +147,14 @@ jobs:
       - name: Build bundled ffmpeg
         if: runner.os == 'Windows' && steps.ffmpeg-cache.outputs.cache-hit != 'true'
         run: scripts/build-ffmpeg-windows.sh ffmpeg-bundle
+
+      # Saved right away: the combined actions/cache saves only when the whole job succeeds, and the build takes ~20 minutes.
+      - name: Save bundled ffmpeg
+        if: runner.os == 'Windows' && steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ffmpeg-bundle
+          key: ${{ steps.ffmpeg-cache.outputs.cache-primary-key }}
 
       # Release asset names are consumed by install.sh, the Homebrew cask and the README.
       - name: Collect release assets
@@ -211,19 +219,25 @@ jobs:
             -OutFile "msix/imechen_${version}_x64.msix"
 
       # The LGPL-3.0 (libheif) and GPL-3.0 (ffmpeg) notices must ship with the binaries.
+      # Git Bash on the Windows runner has no unzip.
       - name: Check MSIX contents
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          files=$(unzip -Z1 msix/*.msix)
-          echo "$files"
-          for name in AppxManifest.xml resources.pri imechen.exe ffmpeg.exe \
-            licenses/THIRD-PARTY-NOTICES.txt licenses/libheif-COPYING.txt licenses/libde265-COPYING.txt \
-            licenses/FFMPEG-NOTICE.txt licenses/ffmpeg/ffmpeg.txt licenses/ffmpeg/x264.txt; do
-            if ! grep -qx "$name" <<<"$files"; then
-              echo "::error::$name is missing from the MSIX"
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead((Get-Item msix/*.msix).FullName)
+          $files = $zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
+          $zip.Dispose()
+          $files
+          $required = 'AppxManifest.xml', 'resources.pri', 'imechen.exe', 'ffmpeg.exe',
+            'licenses/THIRD-PARTY-NOTICES.txt', 'licenses/libheif-COPYING.txt', 'licenses/libde265-COPYING.txt',
+            'licenses/FFMPEG-NOTICE.txt', 'licenses/ffmpeg/ffmpeg.txt', 'licenses/ffmpeg/x264.txt'
+          foreach ($name in $required) {
+            if ($files -notcontains $name) {
+              Write-Output "::error::$name is missing from the MSIX"
               exit 1
-            fi
-          done
+            }
+          }
 
       - name: Smoke-test MSIX
         if: runner.os == 'Windows'
