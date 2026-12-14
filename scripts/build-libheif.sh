@@ -23,6 +23,10 @@ prefix=$(cd "$prefix" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
+# A bare `cmake --build --parallel` is `make -j` with no limit under the Makefile
+# generator; libheif's C++ sources then exhaust the runner's memory and the job is killed.
+jobs=$(getconf _NPROCESSORS_ONLN)
+
 sha256() {
   if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
 }
@@ -69,7 +73,7 @@ cmake -S "$work/libde265-${LIBDE265_VERSION}" -B "$work/build-de265" "${common[@
   -DENABLE_DECODER=OFF \
   -DENABLE_ENCODER=OFF \
   -DENABLE_SDL=OFF
-cmake --build "$work/build-de265" --parallel
+cmake --build "$work/build-de265" --parallel "$jobs"
 cmake --install "$work/build-de265"
 
 codecs_off=()
@@ -91,7 +95,7 @@ cmake -S "$work/libheif-${LIBHEIF_VERSION}" -B "$work/build-heif" "${common[@]}"
   -DWITH_GDK_PIXBUF=OFF \
   -DBUILD_TESTING=OFF \
   -DBUILD_DOCUMENTATION=OFF
-cmake --build "$work/build-heif" --parallel
+cmake --build "$work/build-heif" --parallel "$jobs"
 cmake --install "$work/build-heif"
 
 if ! grep -q 'LIBDE265_FOUND:INTERNAL=1\|LIBDE265_FOUND:BOOL=TRUE' "$work/build-heif/CMakeCache.txt" \
