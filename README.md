@@ -167,6 +167,7 @@ Windows の CI（`.github/workflows/package.yml`）が、Partner Center に提�
 - マニフェスト: `packaging/msix/AppxManifest.xml`（`scripts/package-msix.ps1` が値を埋めます）
 - アイコン: `packaging/msix/Assets`（macOS で `scripts/msix-assets.sh` を実行して再生成します）
 - パッケージ ID: Partner Center の「製品 ID」ページの値を、リポジトリの Actions variables の `MSIX_IDENTITY_NAME`・`MSIX_PUBLISHER`・`MSIX_PUBLISHER_DISPLAY_NAME` に設定します。未設定の間は仮の値でビルドするため、Partner Center には提出できません。
+- Store のライセンス条項: Partner Center の「Additional license terms」に `packaging/msix/STORE-LICENSE-TERMS.txt` の本文を貼ります。空欄だと Store 標準の条項（SALT）が適用され、同梱する GPL・LGPL の部品の権利と食い違うおそれがあります。
 - 動作確認: CI が自己署名証明書で署名したコピーをインストールし、起動できることと、同梱の ffmpeg が使うエンコーダー・デコーダーを持ち GPL-3.0 で構成されていることを確かめます（`scripts/smoke-msix.ps1`）。
 
 ## ライセンス

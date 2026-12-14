@@ -1,0 +1,11 @@
+imechen is free software, licensed under the Apache License, Version 2.0:
+https://github.com/manomekun/imechen/blob/main/LICENSE
+
+The package also contains third-party components under their own licenses:
+
+- libheif and libde265, statically linked into imechen.exe: GNU Lesser General Public License, version 3.
+- ffmpeg.exe (FFmpeg with x264, libvpx, Opus, dav1d and zlib), a separate program: GNU General Public License, version 3. Its complete source code is published with each release at https://github.com/manomekun/imechen/releases
+
+The license texts are in the "licenses" folder of the installed app.
+
+These licenses govern your use of imechen and its components. Nothing in the Microsoft Store terms restricts the rights they grant you, including the rights to copy, modify and redistribute the components under the GPL and LGPL.
