@@ -3,6 +3,7 @@ name = "imechen-core"
 version = "1.0.3"
 description = "Conversion logic shared by imechen frontends"
 authors = ["manomekun"]
+license = "Apache-2.0"
 edition = "2021"
 
 [dependencies]

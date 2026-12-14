@@ -1,6 +1,12 @@
 Third-party software in imechen
 ================================
 
+imechen itself is licensed under the Apache License, Version 2.0:
+
+  https://github.com/manomekun/imechen/blob/main/LICENSE
+
+The third-party components below keep their own licenses.
+
 imechen reads HEIC/HEIF images with the libraries below, which are
 statically linked into the imechen executable. They are licensed under the
 GNU Lesser General Public License, version 3 (LGPL-3.0). The full license

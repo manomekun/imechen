@@ -3,6 +3,7 @@ name = "imechen-gpui"
 version = "1.0.3"
 description = "GPUI frontend for imechen"
 authors = ["manomekun"]
+license = "Apache-2.0"
 edition = "2021"
 publish = false
 
