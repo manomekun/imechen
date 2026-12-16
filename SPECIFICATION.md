@@ -123,10 +123,10 @@
 | UI 部品 | `gpui-kit` |
 | 画像処理 | `image`、`imagequant` + `oxipng`（PNG）、`webp`、`libheif-rs`（HEIC / HEIF の読み込み） |
 | HEIF デコーダ | libheif + libde265 を静的リンク（HEVC のデコードのみ。配布ビルドは `scripts/build-libheif.sh`、Windows は vcpkg で用意する） |
-| メディア処理 | `ffmpeg-sidecar`（ffmpeg 実行ファイルを固定 URL + SHA-256 検証で取得） |
+| メディア処理 | `ffmpeg-sidecar`（Microsoft Store 版は実行ファイルの隣に同梱した ffmpeg を使い、それ以外は固定 URL + SHA-256 検証で取得） |
 | 永続化 | テーマ設定を設定ディレクトリの `imechen/theme` に保存 |
 | 動画コーデック | H.264（WebM のみ VP9）、音声 AAC（WebM のみ Opus） |
-| 配布 | `cargo-packager`（macOS dmg / Windows NSIS / Linux deb・AppImage） |
+| 配布 | `cargo-packager`（macOS dmg / Linux deb・AppImage）、Windows は Microsoft Store の MSIX（`scripts/package-msix.ps1`） |
 
 ---
 

@@ -64,7 +64,7 @@ jobs:
           ワンコマンド: `curl -fsSL https://raw.githubusercontent.com/manomekun/imechen/main/install.sh | bash`
 
           ### Windows
-          EXE インストーラーをダウンロードして実行してください。
+          Microsoft Store からインストールしてください: https://apps.microsoft.com/detail/9nmv19c90tz2
 
           `imechen_*_ffmpeg-source.tar.gz` は、Microsoft Store 版に同梱している ffmpeg のソースです（GPL-3.0）。
 
@@ -76,7 +76,6 @@ jobs:
           for name in \
             "imechen_${VERSION}_aarch64.dmg" \
             "imechen_${VERSION}_x64.dmg" \
-            "imechen_${VERSION}_x64-setup.exe" \
             "imechen_${VERSION}_ffmpeg-source.tar.gz" \
             "imechen_${VERSION}_amd64.deb" \
             "imechen_${VERSION}_amd64.AppImage"; do

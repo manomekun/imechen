@@ -35,7 +35,7 @@ imechenは、画像や動画の形式変換・圧縮をオフラインで行え�
 |---|---|
 | macOS（Apple Silicon） | `imechen_x.x.x_aarch64.dmg` |
 | macOS（Intel） | `imechen_x.x.x_x64.dmg` |
-| Windows | `imechen_x.x.x_x64-setup.exe` |
+| Windows | [Microsoft Store](https://apps.microsoft.com/detail/9nmv19c90tz2) からインストール |
 | Linux | `imechen_x.x.x_amd64.deb` / `.AppImage` |
 
 > **Apple Siliconって何？** — 2020年以降のMac（M1/M2/M3/M4チップ搭載）はApple Silicon版を選んでください。それ以前のMacはIntel版を選んでください。
@@ -73,9 +73,7 @@ brew install manomekun/apps/imechen
 
 ### Windows
 
-1. 上のリンクから `.exe` ファイルをダウンロード
-2. ダウンロードしたファイルを実行
-3. SmartScreen の警告が出た場合：「詳細情報」→「実行」をクリック
+[Microsoft Store](https://apps.microsoft.com/detail/9nmv19c90tz2) からインストールしてください。アップデートも Store から自動で届きます。
 
 ### Linux
 
@@ -105,7 +103,7 @@ chmod +x imechen_*.AppImage
 3. 出力形式と解像度・画質を設定
 4. 「変換開始」ボタンをクリック
 
-> 初回起動時に ffmpeg が自動でダウンロードされます。少し時間がかかりますが、2回目以降は即座に使えます。
+> 初回起動時に ffmpeg が自動でダウンロードされます。少し時間がかかりますが、2回目以降は即座に使えます。Microsoft Store 版は ffmpeg を同梱しているので、ダウンロードはありません。
 
 ### アニメーション作成
 
