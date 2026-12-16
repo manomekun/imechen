@@ -40,10 +40,10 @@ jobs:
             os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             formats: deb,appimage
+          # Ships only as the Microsoft Store MSIX (steps below), not through cargo-packager.
           - name: windows-x64
             os: windows-latest
             target: x86_64-pc-windows-msvc
-            formats: nsis
     defaults:
       run:
         shell: bash
@@ -79,14 +79,15 @@ jobs:
             libfuse2 file
 
       - name: Cache cargo-packager
+        if: runner.os != 'Windows'
         id: packager-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cargo/bin/cargo-packager${{ runner.os == 'Windows' && '.exe' || '' }}
+          path: ~/.cargo/bin/cargo-packager
           key: cargo-packager-${{ env.CARGO_PACKAGER_VERSION }}-${{ runner.os }}-${{ runner.arch }}
 
       - name: Install cargo-packager
-        if: steps.packager-cache.outputs.cache-hit != 'true'
+        if: runner.os != 'Windows' && steps.packager-cache.outputs.cache-hit != 'true'
         run: cargo install cargo-packager --version "$CARGO_PACKAGER_VERSION" --locked
 
       - name: Build
@@ -121,6 +122,7 @@ jobs:
           chmod 755 "$dir/AppRun-x86_64"
 
       - name: Package
+        if: runner.os != 'Windows'
         run: cargo packager -p imechen-gpui --release --target ${{ matrix.target }} --formats ${{ matrix.formats }}
 
       # The LGPL-3.0 requires the notices to ship with the statically linked libheif.
@@ -188,11 +190,8 @@ jobs:
               take "imechen_${version}_amd64.deb" "imechen_${version}_amd64.deb"
               take "imechen_${version}_x86_64.AppImage" "imechen_${version}_amd64.AppImage"
               ;;
-            windows-x64)
-              take "imechen_${version}_x64-setup.exe" "imechen_${version}_x64-setup.exe"
-              # FFMPEG-NOTICE.txt in the MSIX points at this asset name.
-              cp ffmpeg-bundle/ffmpeg-source.tar.gz "dist/imechen_${version}_ffmpeg-source.tar.gz"
-              ;;
+            # FFMPEG-NOTICE.txt in the MSIX points at this asset name.
+            windows-x64) cp ffmpeg-bundle/ffmpeg-source.tar.gz "dist/imechen_${version}_ffmpeg-source.tar.gz" ;;
           esac
           ls -l dist
 
